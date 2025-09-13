@@ -51,6 +51,7 @@ export default function ShoppingList() {
     try {
       const response = await fetch('/api/shopping-list')
       const data = await response.json()
+      // Data už jsou seřazená ze serveru, takže jen nastavíme
       setItems(data.items || [])
       setLoading(false)
     } catch (error) {
@@ -84,7 +85,7 @@ export default function ShoppingList() {
     if (!newItemName.trim()) return
 
     try {
-      await fetch('/api/shopping-list', {
+      const response = await fetch('/api/shopping-list', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,14 +95,16 @@ export default function ShoppingList() {
         }),
       })
 
+      const data = await response.json()
+      // Aktualizujeme items s novými seřazenými daty ze serveru
+      setItems(data.items || [])
+
       setNewItemName('')
       setNewItemDescription('')
 
       if (nameInputRef.current) {
         nameInputRef.current.focus()
       }
-
-      fetchItems()
     } catch (error) {
       console.error('Chyba při přidávání položky:', error)
     }
@@ -120,12 +123,14 @@ export default function ShoppingList() {
 
   const toggleItem = async (id: string, completed: boolean) => {
     try {
-      await fetch('/api/shopping-list', {
+      const response = await fetch('/api/shopping-list', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, completed: !completed }),
       })
-      fetchItems()
+      const data = await response.json()
+      // Aktualizujeme items s novými seřazenými daty ze serveru
+      setItems(data.items || [])
     } catch (error) {
       console.error('Chyba při označování položky:', error)
     }
@@ -133,10 +138,17 @@ export default function ShoppingList() {
 
   const deleteItem = async (id: string) => {
     try {
-      await fetch(`/api/shopping-list?id=${id}`, {
+      const response = await fetch(`/api/shopping-list?id=${id}`, {
         method: 'DELETE',
       })
-      fetchItems()
+      const data = await response.json()
+      // Aktualizujeme items s novými seřazenými daty ze serveru
+      if (data.items) {
+        setItems(data.items)
+      } else {
+        // Fallback - znovu načteme data
+        fetchItems()
+      }
     } catch (error) {
       console.error('Chyba při mazání položky:', error)
     }
@@ -155,7 +167,7 @@ export default function ShoppingList() {
     if (!editingItem || !editedName.trim()) return
 
     try {
-      await fetch('/api/shopping-list', {
+      const response = await fetch('/api/shopping-list', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -164,8 +176,10 @@ export default function ShoppingList() {
           description: editedDescription,
         }),
       })
+      const data = await response.json()
+      // Aktualizujeme items s novými seřazenými daty ze serveru
+      setItems(data.items || [])
       setEditDialogOpen(false)
-      fetchItems()
     } catch (error) {
       console.error('Chyba při aktualizaci položky:', error)
     }
@@ -310,6 +324,7 @@ export default function ShoppingList() {
                     Seznam je prázdný
                   </Typography>
                 ) : (
+                  // Nyní používáme items přímo, protože už jsou seřazené ze serveru
                   items.map((item) => (
                     <ListItem
                       key={item.id}
