@@ -1,17 +1,2 @@
-// src/theme.ts
-'use client';
-import { createTheme } from '@mui/material/styles';
-
-const theme = createTheme({
-    palette: {
-        mode: 'light',
-        primary: {
-            main: '#1976d2',
-        },
-        secondary: {
-            main: '#dc004e',
-        },
-    },
-});
-
-export default theme;
+// Re-export pro případné importy mimo ThemeProvider (stejné jako light v appTheme).
+export { lightTheme as default } from '@/theme/appTheme'

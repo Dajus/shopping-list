@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import ThemeProvider from '@/components/ThemeProvider'
+import AppFooter from '@/components/AppFooter'
+import pkg from '../../package.json'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -19,7 +21,10 @@ export default function RootLayout({
   return (
     <html lang="cs">
       <body className={inter.className}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <AppFooter version={`v${pkg.version}`} />
+        </ThemeProvider>
       </body>
     </html>
   )
